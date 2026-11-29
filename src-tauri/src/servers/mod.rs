@@ -180,11 +180,13 @@ pub fn split_address(address: &str) -> (String, u16) {
 /// Hôte et port réellement joints pour une adresse. Sans port explicite, l'enregistrement DNS
 /// `_minecraft._tcp.<hôte>` (SRV) est suivi comme le fait le jeu : « nexora-smp.fr » mène ainsi au
 /// vrai serveur. Sans SRV, le port par défaut de Minecraft est utilisé.
-async fn resolve_address(address: &str) -> (String, u16) {
+pub async fn resolve_address(address: &str) -> (String, u16) {
     let explicit_port = address.rsplit_once(':').is_some_and(|(_, port)| port.parse::<u16>().is_ok());
     if !explicit_port {
         let host = address.to_string();
-        if let Ok(Some(target)) = tokio::task::spawn_blocking(move || srv_lookup(&host)).await {
+        let lookup = tokio::task::spawn_blocking(move || srv_lookup(&host));
+        // Un DNS qui ne répond pas ne doit pas retarder le lancement du jeu.
+        if let Ok(Ok(Some(target))) = tokio::time::timeout(Duration::from_secs(3), lookup).await {
             return target;
         }
     }

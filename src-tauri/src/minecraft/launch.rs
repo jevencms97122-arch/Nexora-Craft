@@ -294,7 +294,17 @@ pub async fn launch(
         .join(&instance.id);
     extract_natives(&libs.natives_jars, &natives_dir)?;
 
-    let full_args = build_args(instance, detail, client_jar, libs, account, server, &instance_dir, &natives_dir);
+    // Adresse réellement jointe : la redirection DNS (SRV) d'un nom comme « nexora-smp.fr » est
+    // résolue ici, par le launcher. Sinon le jeu tente le port 25565 par défaut si sa propre
+    // résolution échoue sur le PC du joueur, et affiche « Connexion refusée : getsockopt ».
+    let resolved_server = match server {
+        Some(address) => {
+            let (host, port) = crate::servers::resolve_address(address).await;
+            Some(format!("{host}:{port}"))
+        }
+        None => None,
+    };
+    let full_args = build_args(instance, detail, client_jar, libs, account, resolved_server.as_deref(), &instance_dir, &natives_dir);
 
     std::fs::create_dir_all(&instance_dir)?;
     // Nexora Shield protège uniquement l'instance du serveur officiel.
