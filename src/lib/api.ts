@@ -190,6 +190,11 @@ export const api = {
   removeServer: (id: string) => invoke<Server[]>("remove_server", { id }),
   setServerInstance: (id: string, instanceId: string | null) =>
     invoke<Server[]>("set_server_instance", { id, instanceId }),
+  /// Chemin de NexoraShield.exe (à coller dans les exceptions d'un antivirus).
+  shieldExePath: () => invoke<string | null>("shield_exe_path"),
+  /// Ajoute Nexora Shield aux exclusions de Windows Defender, après la confirmation de Windows.
+  addShieldDefenderExclusion: () => invoke<void>("add_shield_defender_exclusion"),
+  openAvast: () => invoke<void>("open_avast"),
   /// Instance réservée au serveur officiel, créée à la bonne version au premier appel.
   /// Instance du serveur officiel pour ce rendu (OpenGL par défaut, ou Vulkan avec VulkanMod).
   ensureOfficialInstance: (renderer: Renderer = "opengl") => invoke<Instance>("ensure_official_instance", { renderer }),

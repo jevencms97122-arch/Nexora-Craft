@@ -1,4 +1,5 @@
 mod accounts;
+mod antivirus;
 mod ai;
 mod auth;
 mod backups;
@@ -91,6 +92,9 @@ pub fn run() {
             commands::set_server_instance,
             commands::ping_server,
             commands::ensure_official_instance,
+            commands::shield_exe_path,
+            commands::add_shield_defender_exclusion,
+            commands::open_avast,
             commands::analyze_crash_with_ai,
             commands::list_screenshots,
             commands::delete_screenshot,

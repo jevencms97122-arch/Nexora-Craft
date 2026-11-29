@@ -20,6 +20,7 @@ const ICONS = {
   back: "M15 18l-6-6 6-6",
   check: "M5 12.5l4.5 4.5L19 7.5",
   copy: "M9 9h10v10H9zM5 15V5h10",
+  shield: "M12 3l8 3v6c0 5-3.4 8.2-8 9-4.6-.8-8-4-8-9V6l8-3zM9 12l2 2 4-4",
   terminal: "M4 5h16v14H4zM8 10l3 2-3 2M13 14h3",
   upload: "M12 20V9M7 14l5-5 5 5M5 4h14",
   refresh: "M20 11a8 8 0 10-2.3 5.7M20 5v6h-6",

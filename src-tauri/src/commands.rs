@@ -844,3 +844,23 @@ pub async fn set_instance_image(
 ) -> AppResult<Instance> {
     instances::set_image(&instance_id, kind, path.as_deref())
 }
+
+// ---------- Exceptions antivirus pour Nexora Shield ----------
+
+/// Chemin de NexoraShield.exe, à coller dans les exceptions d'un antivirus.
+#[tauri::command]
+pub async fn shield_exe_path(app: AppHandle) -> Option<String> {
+    crate::antivirus::shield_exe_path(&app)
+}
+
+/// Ajoute Nexora Shield aux exclusions de Windows Defender (fenêtre de confirmation de Windows).
+#[tauri::command]
+pub async fn add_shield_defender_exclusion(app: AppHandle) -> AppResult<()> {
+    crate::antivirus::add_defender_exclusion(&app).await
+}
+
+/// Ouvre Avast pour y ajouter l'exception à la main.
+#[tauri::command]
+pub async fn open_avast() -> AppResult<()> {
+    crate::antivirus::open_avast()
+}

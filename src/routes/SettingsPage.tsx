@@ -42,7 +42,92 @@ const SECTIONS: { id: string; title: string; icon: IconName }[] = [
   { id: "mises-a-jour", title: "Mises à jour", icon: "download" },
   { id: "memoire", title: "Mémoire", icon: "cpu" },
   { id: "fond", title: "Fond d'écran", icon: "image" },
+  { id: "antivirus", title: "Antivirus", icon: "shield" },
 ];
+
+/// Étapes pour ajouter Nexora Shield aux exceptions d'Avast (pas de moyen automatique chez Avast).
+const AVAST_STEPS = [
+  "Ouvre Avast, puis le menu ☰ en haut à droite et « Paramètres ».",
+  "Va dans « Général » puis « Exceptions », et clique sur « Ajouter une exception ».",
+  "Colle le chemin de Nexora Shield (bouton « Copier le chemin ») et valide.",
+];
+
+/// Exceptions antivirus pour Nexora Shield : certains antivirus le bloquent par erreur. Rien n'est
+/// changé sans l'accord du joueur (fenêtre de confirmation de Windows pour Defender).
+function AntivirusSettings() {
+  const [path, setPath] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.shieldExePath().then(setPath).catch(() => setPath(null));
+  }, []);
+
+  async function addToDefender() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.addShieldDefenderExclusion();
+      toast.success("Nexora Shield est ajouté aux exceptions de Windows Defender.");
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function copyPath() {
+    if (!path) return;
+    await navigator.clipboard.writeText(path);
+    toast.success("Chemin de Nexora Shield copié.");
+  }
+
+  async function openAvast() {
+    try {
+      await api.openAvast();
+    } catch (e) {
+      toast.error(String(e));
+    }
+  }
+
+  return (
+    <div className="w-full max-w-[640px] flex flex-col gap-3">
+      <div className="row items-center gap-3 !cursor-default">
+        <div className="flex-1 min-w-0">
+          <div className="text-sm font-medium">Windows Defender</div>
+          <div className="text-[11px] text-text-faint mt-0.5">
+            Windows te demandera ton accord avant d'ajouter l'exception.
+          </div>
+        </div>
+        <button onClick={addToDefender} disabled={busy} className="btn btn-primary btn-sm shrink-0">
+          {busy ? <Spinner className="w-3.5 h-3.5" /> : <Icon name="shield" className="w-3.5 h-3.5" />}
+          Ajouter à Windows Defender
+        </button>
+      </div>
+      {error && <div className="alert-error">{error}</div>}
+
+      <div className="row items-start gap-3 !cursor-default">
+        <div className="flex-1 min-w-0">
+          <div className="text-sm font-medium">Avast</div>
+          <ol className="text-[11px] text-text-faint mt-1 leading-relaxed list-decimal pl-4">
+            {AVAST_STEPS.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+          {path && <div className="text-[11px] text-text-muted mt-2 font-mono break-all">{path}</div>}
+        </div>
+        <div className="flex flex-col gap-2 shrink-0">
+          <button onClick={copyPath} disabled={!path} className="btn btn-secondary btn-sm">
+            <Icon name="copy" className="w-3.5 h-3.5" /> Copier le chemin
+          </button>
+          <button onClick={openAvast} className="btn btn-secondary btn-sm">
+            <Icon name="external" className="w-3.5 h-3.5" /> Ouvrir Avast
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function SettingsSection({ id, icon, title, description, children, below, aside, align = "center" }: {
   id: string;
@@ -746,6 +831,15 @@ export function SettingsPage() {
             </button>
           )}
         </div>
+      </SettingsSection>
+
+      <SettingsSection
+        id="antivirus"
+        icon="shield"
+        title="Antivirus"
+        description="Si ton antivirus bloque ou supprime Nexora Shield (l'anti-triche de Nexora SMP), ajoute-le à ses exceptions pour pouvoir jouer."
+      >
+        <AntivirusSettings />
       </SettingsSection>
     </div>
   );
